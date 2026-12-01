@@ -1,0 +1,16 @@
+# 中间产物
+work/
+node_modules/
+
+# 构建产物：build.mjs 会把 assets/ 的图以 base64 内嵌进 lib/client.js
+lib/
+
+# 美术素材：不属于本项目的授权范围，使用者自备（见 README「素材说明」）
+assets/*
+!assets/README.md
+
+# 系统垃圾
+.DS_Store
+Thumbs.db
+*.log
+*.bak-*
