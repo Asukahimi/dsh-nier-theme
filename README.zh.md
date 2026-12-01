@@ -2,8 +2,6 @@
 
 DeepSeek Harness 桌面端主题，角色是 Cygames《碧蓝幻想》里的**尼娅（Nier）**。
 
-仓库包含开发用的美术素材；`lib/`（构建产物）不提交。
-
 ## 角色说明
 
 这里的尼娅是**《碧蓝幻想》（Granblue Fantasy）**的暗属性角色：黑纱、玫瑰、蓝宝石小皇冠，死亡意象。
@@ -45,17 +43,15 @@ node scripts/smoke.mjs    # 形状测试：token、effect、插槽、语言包�
 
 从 `node_modules` 删掉链接，从 `package.json` 删掉那两处，重启 DSH。
 
-## 素材说明
-
-仓库里带的是开发用素材（`assets/`）。`lib/` 排除，因为构建会把图 base64 内嵌进 `lib/client.js`，提交等于重复存一份。
+## 素材
 
 | 文件 | 尺寸 | 说明 |
 |---|---|---|
 | `assets/wallpaper.webp` | 1920×1080 | 全窗口壁纸 |
-| `assets/mascot.webp` | 256×256 或更大 | 动画 WebP，透明底，循环 |
+| `assets/mascot.webp` | 313×313 | 动画 WebP，透明底，循环 |
 | `assets/sticker-0.webp` … `sticker-3.webp` | 384×384 | 静态 WebP，透明底 |
 | `assets/sticker-4.webp` | 300×300 | 可选，只出现在设置卡片画廊 |
 
-开发时用的壁纸和贴纸取自《碧蓝幻想》官方美术，**仅限本机自用**。公开分发前必须全部换成可授权素材。
+贴纸和吉祥物是自制素材；壁纸取自《碧蓝幻想 Versus: Rising》（GBVSR）。
 
-吉祥物动画由图像模型生成后本地转成 animated WebP，无第三方水印。
+`lib/` 不提交，因为构建会把素材 base64 内嵌进 `lib/client.js`。
