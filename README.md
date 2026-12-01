@@ -2,7 +2,7 @@
 
 A DeepSeek Harness Desktop theme built around **Nier** from Cygames' *Granblue Fantasy*.
 
-This repository ships **code only** — no artwork, no build output. See [Artwork](#artwork).
+Development artwork is included. `lib/` (build output) is excluded.
 
 ## Character notice
 
@@ -47,9 +47,7 @@ Remove the folder link from `node_modules`, delete the two entries from `package
 
 ## Artwork
 
-This repository does **not** ship any artwork, and `lib/` (build output) is excluded: the build inlines assets into `lib/client.js`, so committing it would be equivalent to committing the images themselves.
-
-Prepare your own files:
+The repository includes the development artwork under `assets/`. `lib/` is excluded because the build inlines assets into `lib/client.js`, so committing it would duplicate every image.
 
 | File | Size | Notes |
 |---|---|---|
@@ -58,6 +56,6 @@ Prepare your own files:
 | `assets/sticker-0.webp` … `sticker-3.webp` | 384×384 | static WebP, transparent |
 | `assets/sticker-4.webp` | 300×300 | optional; gallery only |
 
-Wallpaper and stickers used during development are official *Granblue Fantasy* material and are for **local personal use only**. Replace every asset with licensed artwork before publishing or redistributing.
+The wallpaper and stickers are official *Granblue Fantasy* material and are for **local personal use only**. Replace every asset with licensed artwork before publishing or redistributing.
 
 The mascot animation was produced with an image model and converted to animated WebP locally; it carries no third-party watermark.
