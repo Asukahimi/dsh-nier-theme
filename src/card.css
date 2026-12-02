@@ -12,6 +12,25 @@
   border-radius: 16px;
   background: var(--dsw-alias-bg-layer-1);
   color: var(--dsw-alias-label-primary);
+  transform-style: preserve-3d;
+  transition: transform .18s ease-out, box-shadow .28s ease, border-color .28s ease;
+  will-change: transform;
+}
+
+.nier-theme-card:hover {
+  transform: perspective(900px)
+    rotateX(var(--nier-tilt-x, 0deg))
+    rotateY(var(--nier-tilt-y, 0deg))
+    translateY(-3px);
+  border-color: var(--dsw-alias-brand-primary);
+  box-shadow:
+    0 14px 34px rgba(0, 0, 0, .30),
+    0 0 0 1px color-mix(in srgb, var(--dsw-alias-brand-primary) 35%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nier-theme-card,
+  .nier-theme-card:hover { transition: none; transform: none; }
 }
 
 .nier-theme-heading { display: flex; align-items: center; gap: 8px; }

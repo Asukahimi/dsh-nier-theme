@@ -10,11 +10,15 @@ It is **not** Nier from *NieR:Automata* (PlatinumGames / Square Enix). The Chine
 
 ## What it does
 
-- 70 alias-token palette, light and dark variants
-- Full-window wallpaper with corner falloff
+- 119 alias tokens covered, light and dark variants
+- Full-window wallpaper with corner falloff and a subtle pointer parallax
+- Low-density particle layer sampled from the wallpaper (canvas, decorative only)
+- Sidebar brand replaced: avatar mark + NIER wordmark
 - Chibi stickers on the New Session button, the hero welcome area, the attach-file entry and the feedback buttons
 - Animated mascot: a book-reading loop anchored to the left of the composer's plus button, shown only while the active session is running
-- Settings card under General: palette mode, wallpaper toggle, sticker toggle, swatches, sticker gallery
+- Optional completion sound: a short chime when a session finishes, previewed the moment you enable it
+- Startup curtain: the wallpaper splits open and the NIER wordmark floats away
+- Settings card under General: palette mode, wallpaper / sticker / sound toggles, swatches, sticker gallery
 - Locales: zh, en, ja, de, es, fr, pt, ru
 
 ## Requirements
@@ -51,6 +55,7 @@ Remove the folder link from `node_modules`, delete the two entries from `package
 | `assets/mascot.webp` | 313×313 | animated WebP, transparent, loop |
 | `assets/sticker-0.webp` … `sticker-3.webp` | 384×384 | static WebP, transparent |
 | `assets/sticker-4.webp` | 300×300 | optional; gallery only |
+| `assets/complete.wav` | short chime | optional completion sound |
 
 Stickers and the mascot are original artwork. The wallpaper is from *Granblue Fantasy Versus: Rising*.
 

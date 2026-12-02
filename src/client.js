@@ -32,6 +32,7 @@ export const dictionaries = {
     system: '跟随系统',
     wallpaper: '全窗口壁纸',
     stickers: '日常按钮表情',
+    sound: '完成提示音',
     artNote: '表情挂在新会话、主页欢迎区、添加文件入口和评价按钮上；功能文字与事件保持原样。',
     activeDefault: '已恢复默认配色',
     activeLight: '当前为浅色',
@@ -61,6 +62,7 @@ export const dictionaries = {
     system: 'Follow system',
     wallpaper: 'Full-window wallpaper',
     stickers: 'Chibi button stickers',
+    sound: 'Completion sound',
     artNote: 'Stickers sit on New session, the hero area, the attach button and the feedback button. Labels and events are untouched.',
     activeDefault: 'Default colors restored',
     activeLight: 'Light appearance',
@@ -90,6 +92,7 @@ export const dictionaries = {
     system: 'システムに従う',
     wallpaper: '全ウィンドウ壁紙',
     stickers: 'ボタン表情',
+    sound: '完了サウンド',
     artNote: '表情は新規セッション、ホーム、ファイル追加、評価ボタンに表示。文言と動作は変更しません。',
     activeDefault: '既定の配色に戻しました',
     activeLight: 'ライト表示',
@@ -119,6 +122,7 @@ export const dictionaries = {
     system: 'System folgen',
     wallpaper: 'Volles Fenster-Hintergrundbild',
     stickers: 'Button-Sticker',
+    sound: 'Abschlusston',
     artNote: 'Sticker erscheinen an Neuer Sitzung, Startbereich, Datei-Anhängen und Bewertungsbuttons. Texte und Aktionen bleiben unverändert.',
     activeDefault: 'Standardfarben wiederhergestellt',
     activeLight: 'Helle Darstellung',
@@ -148,6 +152,7 @@ export const dictionaries = {
     system: 'Seguir el sistema',
     wallpaper: 'Fondo de ventana completa',
     stickers: 'Stickers de botones',
+    sound: 'Sonido al terminar',
     artNote: 'Los stickers aparecen en Nueva sesión, la bienvenida, adjuntar archivos y los botones de valoración. Textos y acciones no cambian.',
     activeDefault: 'Colores predeterminados restaurados',
     activeLight: 'Apariencia clara',
@@ -177,6 +182,7 @@ export const dictionaries = {
     system: 'Suivre le système',
     wallpaper: 'Fond de fenêtre complet',
     stickers: 'Stickers de boutons',
+    sound: 'Son de fin',
     artNote: 'Les stickers apparaissent sur Nouvelle session, l’accueil, l’ajout de fichiers et les boutons d’évaluation. Textes et actions inchangés.',
     activeDefault: 'Couleurs par défaut restaurées',
     activeLight: 'Apparence claire',
@@ -206,6 +212,7 @@ export const dictionaries = {
     system: 'Seguir o sistema',
     wallpaper: 'Papel de parede da janela',
     stickers: 'Stickers dos botões',
+    sound: 'Som de conclusão',
     artNote: 'Os stickers aparecem em Nova sessão, boas-vindas, anexar arquivos e botões de avaliação. Textos e ações não mudam.',
     activeDefault: 'Cores padrão restauradas',
     activeLight: 'Aparência clara',
@@ -235,6 +242,7 @@ export const dictionaries = {
     system: 'Как в системе',
     wallpaper: 'Обои на всё окно',
     stickers: 'Стикеры на кнопках',
+    sound: 'Звук завершения',
     artNote: 'Стикеры появляются на кнопках новой сессии, приветствия, вложения файлов и оценки. Тексты и действия не меняются.',
     activeDefault: 'Цвета по умолчанию восстановлены',
     activeLight: 'Светлая тема',
@@ -260,6 +268,12 @@ export const dictionaries = {
 function toBlobUrl(dataUri) {
   const bytes = Uint8Array.from(atob(dataUri.split(',')[1]), (ch) => ch.charCodeAt(0));
   return URL.createObjectURL(new Blob([bytes], { type: 'image/webp' }));
+}
+
+/** 音频 data URI → blob URL（完成提示音）。 */
+function toAudioUrl(dataUri) {
+  const bytes = Uint8Array.from(atob(dataUri.split(',')[1]), (ch) => ch.charCodeAt(0));
+  return URL.createObjectURL(new Blob([bytes], { type: 'audio/wav' }));
 }
 
 /**
@@ -313,12 +327,22 @@ export function makeCard(React, assets) {
           role: 'img',
         }))),
       h('div', { className: 'nier-decoration-options' },
-        ['wallpaper', 'stickers'].map((name) => h('label', { key: name },
+        ['wallpaper', 'stickers', 'sound'].map((name) => h('label', { key: name },
           h('input', {
             type: 'checkbox',
             checked: state[name],
             disabled: !state.enabled,
-            onChange: (event) => controller.setDecoration(name, event.target.checked),
+            onChange: (event) => {
+              controller.setDecoration(name, event.target.checked);
+              // 勾上完成提示音就当场放一次，不用等下一次对话结束
+              if (name === 'sound' && event.target.checked) {
+                try {
+                  const preview = new Audio(assets.complete);
+                  const playing = preview.play();
+                  if (playing && typeof playing.catch === 'function') playing.catch(() => {});
+                } catch (e) { /* 自动播放被拒，静默 */ }
+              }
+            },
           }),
           t(name)))),
       h('p', { className: 'nier-theme-description' }, t('artNote')),
@@ -349,6 +373,38 @@ export function makeCard(React, assets) {
 export function applyClient(ctx, React, css, assets) {
   let controller;
 
+  /*
+   * 0) 启动问候：壁纸从中间向两侧帘幕拉开，NIER 字距拉开后上浮消失。
+   * 只覆盖“UI 已渲染”这段；开窗白屏期主题还没加载，管不到。
+   * pointer-events:none，不挡任何操作。
+   */
+  ctx.effect(() => {
+    const url = toBlobUrl(assets.wallpaper);
+    const overlay = document.createElement('div');
+    overlay.id = 'nier-splash';
+    overlay.setAttribute('aria-hidden', 'true');
+    overlay.style.cssText = 'position:fixed;inset:0;z-index:9999;pointer-events:none;overflow:hidden';
+    const half = 'position:absolute;top:0;bottom:0;width:50%;'
+      + 'background-image:url(' + url + ');background-size:200% 100%;background-repeat:no-repeat;'
+      + 'transition:transform .85s cubic-bezier(.65,0,.35,1);';
+    overlay.innerHTML =
+      '<div class="nier-splash-half nier-splash-left" style="' + half + 'left:0;background-position:left center"></div>'
+      + '<div class="nier-splash-half nier-splash-right" style="' + half + 'right:0;background-position:right center"></div>'
+      + '<div class="nier-splash-word">NIER</div>';
+    document.body.appendChild(overlay);
+
+    let hideTimer = setTimeout(() => {
+      overlay.setAttribute('class', 'nier-splash-out');
+      hideTimer = setTimeout(() => { overlay.remove(); }, 900);
+    }, 700);
+
+    return () => {
+      clearTimeout(hideTimer);
+      overlay.remove();
+      URL.revokeObjectURL(url);
+    };
+  });
+
   // 1) 状态机：配色覆盖 + 三个开关 + localStorage
   ctx.effect(() => {
     let storage;
@@ -369,14 +425,167 @@ export function applyClient(ctx, React, css, assets) {
     return () => window.removeEventListener('storage', onStorage);
   });
 
-  // 4) 静态样式：壁纸、暗角、吉祥物的摆放
+  // 4) 静态样式 + 壁纸视差：鼠标位置写进 CSS 变量，body::before 消费
   ctx.effect(() => {
     const url = toBlobUrl(assets.wallpaper);
     const style = document.createElement('style');
     style.dataset.plugin = SOURCE_ID;
-    style.textContent = css.replace(/__WALLPAPER__/g, url);
+    style.textContent = css
+      .replace(/__WALLPAPER__/g, url)
+      .replace(/__BRAND_ICON__/g, assets.individual[1]);
     document.head.appendChild(style);
+
+    const root = document.documentElement;
+    let frame = 0;
+    let parallaxX = 0;
+    let parallaxY = 0;
+
+    const reducedMotion = () => {
+      try {
+        return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+      } catch (e) { return false; }
+    };
+
+    const paintParallax = () => {
+      frame = 0;
+      if (!root.style) return;
+      root.style.setProperty('--nier-parallax-x', parallaxX.toFixed(1) + 'px');
+      root.style.setProperty('--nier-parallax-y', parallaxY.toFixed(1) + 'px');
+    };
+
+    // 卡片 3D 倾斜：鼠标在卡片内时按相对位置算 rotateX/rotateY，离开复位
+    let tiltCard = null;
+    const resetTilt = () => {
+      if (tiltCard) {
+        tiltCard.style.removeProperty('--nier-tilt-x');
+        tiltCard.style.removeProperty('--nier-tilt-y');
+        tiltCard = null;
+      }
+    };
+    const updateTilt = (event) => {
+      const target = event.target;
+      const card = target && typeof target.closest === 'function'
+        ? target.closest('.nier-theme-card') : null;
+      if (card !== tiltCard) { resetTilt(); tiltCard = card; }
+      if (!card) return;
+      const rect = card.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const tiltX = ((event.clientY - rect.top) / rect.height - 0.5) * -5;
+      const tiltY = ((event.clientX - rect.left) / rect.width - 0.5) * 5;
+      card.style.setProperty('--nier-tilt-x', tiltX.toFixed(2) + 'deg');
+      card.style.setProperty('--nier-tilt-y', tiltY.toFixed(2) + 'deg');
+    };
+
+    const onPointerMove = (event) => {
+      if (reducedMotion()) return;
+      const width = window.innerWidth || 1;
+      const height = window.innerHeight || 1;
+      parallaxX = ((event.clientX / width) - 0.5) * -14;
+      parallaxY = ((event.clientY / height) - 0.5) * -14;
+      if (frame === 0) {
+        try { frame = requestAnimationFrame(paintParallax); }
+        catch (e) { paintParallax(); }
+      }
+      if (document.querySelector && document.querySelector('.nier-theme-card')) updateTilt(event);
+    };
+
+    try { window.addEventListener('mousemove', onPointerMove, { passive: true }); }
+    catch (e) { /* 忽略 */ }
+
+    /*
+     * 点阵粒子：从壁纸采样 280 个色点，缓慢漂浮。
+     * canvas 在 z-index:-1，和壁纸同层但更靠上；内容卡片不透明会盖住它，
+     * 所以粒子只在侧栏空白和边距里出现，不干扰阅读。
+     */
+    let particleCanvas = null;
+    let particleFrame = 0;
+    let particleResize = null;
+    let disposedParticles = false;
+    const startParticles = () => {
+      if (reducedMotion() || typeof Image === 'undefined') return;
+      const image = new Image();
+      image.onload = () => {
+        if (disposedParticles) return;
+        try {
+          const sample = document.createElement('canvas');
+          sample.width = 160;
+          sample.height = 90;
+          const sampleCtx = sample.getContext('2d');
+          sampleCtx.drawImage(image, 0, 0, 160, 90);
+          const data = sampleCtx.getImageData(0, 0, 160, 90).data;
+
+          const canvas = document.createElement('canvas');
+          canvas.id = 'nier-particles';
+          canvas.style.cssText = 'position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.55';
+          document.body.appendChild(canvas);
+          particleCanvas = canvas;
+
+          const resize = () => {
+            canvas.width = Math.max(1, Math.round(window.innerWidth * 0.5));
+            canvas.height = Math.max(1, Math.round(window.innerHeight * 0.5));
+          };
+          resize();
+          try { window.addEventListener('resize', resize); } catch (e) { /* 忽略 */ }
+          particleResize = resize;
+
+          const paint = canvas.getContext('2d');
+          const particles = Array.from({ length: 280 }, () => {
+            const sx = Math.floor(Math.random() * 160);
+            const sy = Math.floor(Math.random() * 90);
+            const i = (sy * 160 + sx) * 4;
+            return {
+              x: Math.random(),
+              y: Math.random(),
+              r: Math.random() * 1.6 + 0.4,
+              color: 'rgba(' + data[i] + ',' + data[i + 1] + ',' + data[i + 2] + ',',
+              phase: Math.random() * Math.PI * 2,
+              drift: 0.00002 + Math.random() * 0.00005,
+            };
+          });
+
+          const draw = (time) => {
+            if (disposedParticles) return;
+            const w = canvas.width;
+            const h = canvas.height;
+            paint.clearRect(0, 0, w, h);
+            for (const p of particles) {
+              const y = (p.y + time * p.drift) % 1;
+              const x = (p.x + Math.sin(time * 0.0002 + p.phase) * 0.004 + 1) % 1;
+              paint.fillStyle = p.color + '0.5)';
+              paint.beginPath();
+              paint.arc(x * w, y * h, p.r, 0, Math.PI * 2);
+              paint.fill();
+            }
+            particleFrame = requestAnimationFrame(draw);
+          };
+          particleFrame = requestAnimationFrame(draw);
+        } catch (e) { /* 粒子失败不影响主题 */ }
+      };
+      image.src = url;
+    };
+    try { startParticles(); } catch (e) { /* 忽略 */ }
+
     return () => {
+      try { window.removeEventListener('mousemove', onPointerMove); } catch (e) { /* 忽略 */ }
+      disposedParticles = true;
+      if (particleFrame !== 0) {
+        try { cancelAnimationFrame(particleFrame); } catch (e) { /* 忽略 */ }
+        particleFrame = 0;
+      }
+      if (particleResize !== null) {
+        try { window.removeEventListener('resize', particleResize); } catch (e) { /* 忽略 */ }
+        particleResize = null;
+      }
+      if (particleCanvas !== null) { particleCanvas.remove(); particleCanvas = null; }
+      resetTilt();
+      if (frame !== 0) {
+        try { cancelAnimationFrame(frame); } catch (e) { /* 忽略 */ }
+        frame = 0;
+      }
+      if (root.style) {
+        root.style.removeProperty('--nier-parallax-x');
+        root.style.removeProperty('--nier-parallax-y');
+      }
       style.remove();
       URL.revokeObjectURL(url);
     };
@@ -428,6 +637,18 @@ export function applyClient(ctx, React, css, assets) {
    */
   ctx.effect(() => {
     const url = toBlobUrl(assets.mascot);
+    const completeUrl = toAudioUrl(assets.complete);
+    let completeAudio = null;
+    const playComplete = () => {
+      try {
+        const s = controller.getSnapshot();
+        if (!s.enabled || !s.sound) return;
+        completeAudio = completeAudio || new Audio(completeUrl);
+        completeAudio.currentTime = 0;
+        const playing = completeAudio.play();
+        if (playing && typeof playing.catch === 'function') playing.catch(() => {});
+      } catch (e) { /* 自动播放被拒或宿主不支持，静默 */ }
+    };
 
     const node = document.createElement('div');
     node.id = 'nier-mascot';
@@ -564,9 +785,11 @@ export function applyClient(ctx, React, css, assets) {
       const apply = () => {
         const next = runningOf(sessions, uiSession, id);
         if (next === null || next === lastRunning) return;
+        const wasRunning = lastRunning === true;
         lastRunning = next;
         thinking = next;
         paint();
+        if (wasRunning && next === false) playComplete();
       };
 
       let u = null;
@@ -606,6 +829,7 @@ export function applyClient(ctx, React, css, assets) {
       if (anchorTimer !== null) { clearInterval(anchorTimer); anchorTimer = null; }
       node.remove();
       URL.revokeObjectURL(url);
+      URL.revokeObjectURL(completeUrl);
       document.documentElement.removeAttribute(THINKING_ATTR);
     };
   });

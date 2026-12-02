@@ -18,6 +18,8 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (...parts) => fs.readFileSync(path.join(root, ...parts), 'utf8');
 const inline = (rel) => 'data:image/webp;base64,' +
   fs.readFileSync(path.join(root, rel)).toString('base64');
+const inlineAudio = (rel) => 'data:audio/wav;base64,' +
+  fs.readFileSync(path.join(root, rel)).toString('base64');
 
 const sources = ['palette.js', 'controller.js', 'art.js', 'client.js'].map((name) =>
   read('src', name).replace(/^import .*;\r?\n/gm, '').replace(/^export /gm, ''));
@@ -39,6 +41,7 @@ if (missing.length > 0) {
 const assets = {
   wallpaper: inline('assets/wallpaper.webp'),
   mascot: inline('assets/mascot.webp'),
+  complete: inlineAudio('assets/complete.wav'),
   individual: [0, 1, 2, 3].map((i) => inline('assets/sticker-' + i + '.webp')),
 };
 

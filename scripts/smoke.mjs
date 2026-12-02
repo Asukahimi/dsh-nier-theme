@@ -143,7 +143,10 @@ function runOnce(sessionsService, uiSessionService, withTheme) {
     },
     slots: {
       inject(name, fn) { injected.push(name); fn(); },
-      register(options, component) { slotReg = { options, component }; return () => {}; },
+      register(options, component) {
+        if (options.name === 'settings.general.item') slotReg = { options, component };
+        return () => {};
+      },
     },
     locale: { register(ns, dict) { localeReg = { ns, dict }; return () => {}; } },
   };
@@ -162,7 +165,7 @@ const svc1 = makeSessions();
 const first = runOnce(svc1.service, svc1.ui);
 
 assert.deepEqual(asked, ['react'], '除了 react 不该向模块表要任何东西');
-assert.equal(first.effects.length, 7, `expected 7 disposal handles, got ${first.effects.length}`);
+assert.equal(first.effects.length, 8, `expected 8 disposal handles, got ${first.effects.length}`);
 
 assert.ok(first.tokens, 'apply never called theme.overrideTokens');
 assert.equal(first.tokens.id, 'dsh-nier-theme', 'override layer id changed');
@@ -190,9 +193,10 @@ assert.ok(rootAttrs.has('data-nier-art'), '壁纸层开关没打开');
 assert.ok(rootAttrs.has('data-nier-stickers'), '表情层开关没打开');
 assert.ok(!rootAttrs.has('data-nier-thinking'), '空闲会话不该显示吉祥物');
 
-assert.equal(bodyChildren.length, 1, '吉祥物节点没挂上');
-assert.equal(bodyChildren[0].id, 'nier-mascot', '吉祥物节点 id 不对');
-assert.ok(bodyChildren[0].style.backgroundImage.includes('blob:mock'), '吉祥物图片没挂上');
+const mascotNode = bodyChildren.find((el) => el.id === 'nier-mascot');
+assert.ok(mascotNode, '吉祥物节点没挂上');
+assert.ok(mascotNode.style.backgroundImage.includes('blob:mock'), '吉祥物图片没挂上');
+assert.ok(bodyChildren.some((el) => el.id === 'nier-splash'), '启动层没挂上');
 
 assert.deepEqual(first.injected, ['settings.general.item'], '插槽注入位置不对');
 assert.ok(first.slotReg, 'ctx.slots.register 没被调用');
@@ -322,5 +326,5 @@ store.clear();
   assert.equal(bodyChildren.length, 0, '卸载后吉祥物节点还在');
 }
 
-console.log('OK  tokens: ' + tokenCount + '  effects: 7  slots/locale 注册、三个开关、持久化、'
+console.log('OK  tokens: ' + tokenCount + '  effects: 8  slots/locale 注册、三个开关、持久化、'
   + '坏记录/新版本/无存储/服务晚到 均通过');

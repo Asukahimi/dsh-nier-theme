@@ -23,6 +23,7 @@ export function createController(theme, storage, overrides, artOverrides = overr
   let mode = 'default';
   let wallpaper = true;
   let stickers = true;
+  let sound = false;
   let storageState = 'saved';
   let readOnly = false;
 
@@ -42,6 +43,7 @@ export function createController(theme, storage, overrides, artOverrides = overr
       mode = MODES.includes(data.mode) ? data.mode : (enabled ? 'system' : 'default');
       wallpaper = typeof data.wallpaper === 'boolean' ? data.wallpaper : true;
       stickers = typeof data.stickers === 'boolean' ? data.stickers : true;
+      sound = typeof data.sound === 'boolean' ? data.sound : false;
     } catch (e) { storageState = 'unavailable'; }
   }
 
@@ -49,14 +51,14 @@ export function createController(theme, storage, overrides, artOverrides = overr
     if (readOnly) return;
     try {
       if (!storage) throw new Error('storage unavailable');
-      storage.setItem(STORAGE_KEY, JSON.stringify({ version: 1, enabled, mode, wallpaper, stickers }));
+      storage.setItem(STORAGE_KEY, JSON.stringify({ version: 1, enabled, mode, wallpaper, stickers, sound }));
       storageState = 'saved';
     } catch (e) { storageState = 'unavailable'; }
   }
 
   function publish() {
     if (disposed) return;
-    snapshot = Object.freeze({ enabled, mode, wallpaper, stickers, storageState });
+    snapshot = Object.freeze({ enabled, mode, wallpaper, stickers, sound, storageState });
     for (const listener of listeners) listener();
   }
 
@@ -79,7 +81,7 @@ export function createController(theme, storage, overrides, artOverrides = overr
     /** 别的窗口改了同一条记录（storage 事件）：先重置成本地默认，再重读。 */
     syncStorage() {
       if (disposed) return;
-      enabled = true; mode = 'default'; wallpaper = true; stickers = true;
+      enabled = true; mode = 'default'; wallpaper = true; stickers = true; sound = false;
       readOnly = false; storageState = 'saved';
       read(); reconcile();
     },
@@ -98,11 +100,12 @@ export function createController(theme, storage, overrides, artOverrides = overr
 
     setDecoration(name, value) {
       if (disposed) return;
-      if (!['wallpaper', 'stickers'].includes(name) || typeof value !== 'boolean') {
+      if (!['wallpaper', 'stickers', 'sound'].includes(name) || typeof value !== 'boolean') {
         throw new Error('未知的装饰开关');
       }
       if (name === 'wallpaper') wallpaper = value;
-      else stickers = value;
+      else if (name === 'stickers') stickers = value;
+      else sound = value;
       persist(); reconcile();
     },
 

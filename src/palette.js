@@ -80,10 +80,42 @@ function tokens(p) {
   // Menus stay opaque; a translucent menu would let chat text bleed through.
   t['--dsw-menu-backdrop-filter'] = 'none';
 
+  /*
+   * 0.2.2 新增的结构色 / 图表色 / JSON 语法色。
+   * state-*、code-diff-*、file-diff-*、label-error 保持平台语义，不在这里映射。
+   */
+  assign(p.surface, 'card-fill', 'settings-card-fill', 'bg-l1', 'onboarding-card-fill');
+  assign(p.raised, 'card-tile-fill', 'bg-l2', 'fill-l1', 'menu-group-header-fill', 'onboarding-secondary-fill');
+  assign(p.elevated, 'bg-elevated', 'bg-layer-4', 'hovercard-bg');
+  assign(p.hover, 'card-fill-hover', 'json-tree-hover');
+  assign(p.border, 'settings-card-stroke', 'separator-primary', 'fill-l2', 'onboarding-checkbox-border');
+  assign(p.text, 'hovercard-label-primary', 'switch-thumb', 'border-inverted');
+  assign(p.secondary, 'hovercard-label-secondary', 'chart-system', 'json-tree-icon');
+  assign(p.tertiary, 'hovercard-label-tertiary', 'label-quaternary', 'json-tree-punctuation');
+  assign(p.accent, 'border-selected', 'onboarding-accent', 'toast-action', 'chart-messages',
+    'json-tree-keyword', 'hovercard-state-done');
+  assign(p.onAccent, 'label-on-color', 'border-inverted2');
+  assign(p.gold, 'chart-tools', 'json-tree-number');
+  assign(p.pink, 'json-tree-property');
+  assign(p.lilac, 'json-tree-string');
+  assign(p.accentSoft, 'bg-document-selection', 'state-business-tertiary');
+
+  t['--dsw-alias-bg-mask-1'] = 'rgba(0,0,0,.30)';
+  t['--dsw-alias-bg-mask-2'] = 'rgba(0,0,0,.45)';
+  t['--dsw-alias-bg-mask-3'] = 'rgba(0,0,0,.60)';
+  t['--dsw-alias-bg-mask-drop'] = 'rgba(0,0,0,.55)';
+  t['--dsw-alias-bg-mask-photo'] = 'rgba(0,0,0,.65)';
+  t['--dsw-alias-fill-tsp-secondary'] = 'rgba(255,255,255,.06)';
+  t['--dsw-alias-button-tool-bar-fill-invisible'] = 'transparent';
+  t['--dsw-alias-interactive-bg-hover-danger'] = 'rgba(192,57,43,.18)';
+
   return Object.freeze(t);
 }
 
 export const TOKENS = Object.freeze({ light: tokens(PALETTES.light), dark: tokens(PALETTES.dark) });
+
+/** 本主题覆盖的完整 token 名，供 audit 脚本比对宿主新增 token。 */
+export const TOKEN_NAMES = Object.freeze(Object.keys(TOKENS.dark));
 
 /** `{ token: { light, dark } }` — the shape ThemeRuntime.overrideTokens expects. */
 export const OVERRIDES = Object.freeze(Object.fromEntries(
