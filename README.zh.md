@@ -57,6 +57,6 @@ node scripts/smoke.mjs    # 形状测试：token、effect、插槽、语言包�
 | `assets/sticker-4.webp` | 300×300 | 可选，只出现在设置卡片画廊 |
 | `assets/complete.wav` | 短音效 | 完成提示音（可选） |
 
-贴纸和吉祥物是自制素材；壁纸取自《碧蓝幻想 Versus: Rising》（GBVSR）。
+贴纸和吉祥物是自制素材；壁纸取自《碧蓝幻想 Versus: Rising》（GBVSR），只限本机自用。
 
 `lib/` 不提交，因为构建会把素材 base64 内嵌进 `lib/client.js`。

@@ -1,6 +1,6 @@
 {
   "name": "dsh-nier-theme",
-  "version": "0.4.2",
+  "version": "0.5.1",
   "description": "尼娅主题：近黑夜色与血红金调的明暗配色",
   "type": "module",
   "license": "MIT",
@@ -36,5 +36,8 @@
   },
   "scripts": {
     "build": "node scripts/build.mjs"
+  },
+  "engines": {
+    "dsh": ">=0.2.0"
   }
 }

@@ -16,8 +16,11 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (...parts) => fs.readFileSync(path.join(root, ...parts), 'utf8');
-const inline = (rel) => 'data:image/webp;base64,' +
-  fs.readFileSync(path.join(root, rel)).toString('base64');
+const inline = (rel) => {
+  const mime = path.extname(rel).toLowerCase() === '.png' ? 'image/png' : 'image/webp';
+  return 'data:' + mime + ';base64,' +
+    fs.readFileSync(path.join(root, rel)).toString('base64');
+};
 const inlineAudio = (rel) => 'data:audio/wav;base64,' +
   fs.readFileSync(path.join(root, rel)).toString('base64');
 

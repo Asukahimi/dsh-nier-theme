@@ -28,11 +28,11 @@ It is **not** Nier from *NieR:Automata* (PlatinumGames / Square Enix). The Chine
 
 ## Install
 
-1. Copy this folder to `<DSH_HOME>/profiles/desktop/node_modules/dsh-nier-theme`
-2. In `<DSH_HOME>/profiles/desktop/package.json`:
-   - add `"dsh-nier-theme": "link:<path>"` to `dependencies`
-   - add `"dsh-nier-theme"` to `dsh.profile.bundles`
-3. Back up that package.json first, then restart DSH.
+```bash
+dsh plugin --profile desktop add github:Asukahimi/dsh-nier-theme
+```
+
+`dsh plugin` writes the dependency and bundle entry into the desktop profile. To install from a local checkout instead, use `link:<path>`.
 
 ## Build and verify
 
@@ -57,6 +57,6 @@ Remove the folder link from `node_modules`, delete the two entries from `package
 | `assets/sticker-4.webp` | 300×300 | optional; gallery only |
 | `assets/complete.wav` | short chime | optional completion sound |
 
-Stickers and the mascot are original artwork. The wallpaper is from *Granblue Fantasy Versus: Rising*.
+Stickers and the mascot are original artwork. The wallpaper is from *Granblue Fantasy Versus: Rising*. Both are for local use only.
 
 `lib/` is not committed: the build inlines assets into `lib/client.js`.
