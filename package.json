@@ -3,7 +3,7 @@
   "version": "0.5.1",
   "description": "尼娅主题：近黑夜色与血红金调的明暗配色",
   "type": "module",
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "main": "lib/index.js",
   "exports": {
     ".": "./lib/index.js",
